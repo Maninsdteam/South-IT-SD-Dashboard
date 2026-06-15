@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>South & ROC Dashboard — Team SD</title>
+<style>
+  :root {
+    --navy:   #0f172a;
+    --card:   #1e293b;
+    --border: #334155;
+    --text:   #e2e8f0;
+    --muted:  #94a3b8;
+    --coral:  #f87171;
+    --green:  #22c55e;
+    --amber:  #f59e0b;
+    --blue:   #3b82f6;
+    --red-bg: #450a0a;
+    --amber-bg: #451a03;
+    --green-bg: #052e16;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--navy); color: var(--text); font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; }
+
+  /* ── TOP NAV ── */
+  .topbar {
+    background: #020617;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar .brand { font-size: 15px; font-weight: 700; color: var(--blue); display: flex; align-items: center; gap: 8px; }
+  .topbar .brand span { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .topbar .meta { font-size: 11px; color: var(--muted); text-align: right; }
+  .topbar .meta strong { color: var(--amber); }
+  #refreshBtn {
+    background: var(--blue); border: none; color: white; padding: 6px 14px;
+    border-radius: 6px; cursor: pointer; font-size: 12px; margin-left: 14px;
+  }
+  #refreshBtn:hover { background: #2563eb; }
+
+  /* ── LAYOUT ── */
+  .main { padding: 20px 28px; }
+
+  /* ── ZONE FILTER ── */
+  .zone-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .zone-tab {
+    padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border);
+    background: var(--card); cursor: pointer; font-size: 12px; color: var(--muted);
+    transition: all .15s;
+  }
+  .zone-tab.active { background: var(--blue); border-color: var(--blue); color: white; font-weight: 600; }
+
+  /* ── KPI CARDS ── */
+  .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 24px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .kpi .val { font-size: 26px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+  .kpi .lbl { font-size: 11px; color: var(--muted); }
+  .kpi.breach { border-color: var(--coral); }
+  .kpi.breach .val { color: var(--coral); }
+  .kpi.active  .val { color: var(--green); }
+  .kpi.repair  .val { color: var(--amber); }
+  .kpi.retired .val { color: var(--muted); }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 28px; }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .section-head h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .8px; color: var(--blue); }
+  .search-box {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    padding: 5px 10px; border-radius: 6px; font-size: 12px; width: 200px;
+  }
+  .search-box:focus { outline: none; border-color: var(--blue); }
+
+  /* ── TABLE ── */
+  .tbl-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: #0f172a; }
+  th { padding: 9px 12px; text-align: left; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; white-space: nowrap; }
+  th:hover { color: var(--blue); }
+  td { padding: 9px 12px; border-bottom: 1px solid #1e293b; font-size: 12px; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #1e293b; }
+
+  /* ── STATUS BADGES ── */
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; text-transform: uppercase;
+  }
+  .badge-active  { background: var(--green-bg); color: var(--green); border: 1px solid var(--green); }
+  .badge-repair  { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber); }
+  .badge-retired { background: #1e1b4b; color: #818cf8; border: 1px solid #818cf8; }
+  .badge-breach  { background: var(--red-bg); color: var(--coral); border: 1px solid var(--coral); }
+  .badge-ok      { background: var(--green-bg); color: var(--green); border: 1px solid var(--green); }
+
+  /* ── SLA DOT ── */
+  .sla-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .sla-green  { background: var(--green); }
+  .sla-amber  { background: var(--amber); }
+  .sla-red    { background: var(--coral); }
+
+  /* ── LOADING / ERROR ── */
+  .state-msg { text-align: center; padding: 48px; color: var(--muted); font-size: 13px; }
+  .state-msg .icon { font-size: 32px; margin-bottom: 8px; }
+  .err { color: var(--coral); }
+
+  /* ── FOOTER ── */
+  .footer { text-align: center; padding: 16px; font-size: 10px; color: #334155; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="topbar">
+  <div class="brand">
+    📦 Team SD — South &amp; ROC Dashboard
+    <span>Printer Fleet &amp; Engineer Tracker</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div class="meta">Last synced: <strong id="lastUpdated">—</strong></div>
+    <button id="refreshBtn" onclick="loadData()">↻ Refresh</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ZONE TABS -->
+  <div class="zone-tabs">
+    <div class="zone-tab active" onclick="setZone('all',this)">All Zones</div>
+    <div class="zone-tab" onclick="setZone('south',this)">🌴 South</div>
+    <div class="zone-tab" onclick="setZone('roc',this)">🏭 ROC</div>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="kpi-row">
+    <div class="kpi"><div class="val" id="kpi-total">—</div><div class="lbl">Total Assets</div></div>
+    <div class="kpi active"><div class="val" id="kpi-active">—</div><div class="lbl">Active</div></div>
+    <div class="kpi repair"><div class="val" id="kpi-repair">—</div><div class="lbl">Under Repair</div></div>
+    <div class="kpi retired"><div class="val" id="kpi-retired">—</div><div class="lbl">Retired</div></div>
+    <div class="kpi breach"><div class="val" id="kpi-breach">—</div><div class="lbl">SLA Breaches</div></div>
+  </div>
+
+  <!-- ASSETS TABLE -->
+  <div class="section">
+    <div class="section-head">
+      <h2>🖨️ Assets</h2>
+      <input class="search-box" id="assetSearch" placeholder="Search asset, site, vendor…" oninput="renderAssets()">
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortTable('assets','asset_id_/_serial_no.')">Asset ID ↕</th>
+            <th onclick="sortTable('assets','vendor_&_model')">Vendor / Model ↕</th>
+            <th onclick="sortTable('assets','location_(site/hub)')">Site / Hub ↕</th>
+            <th onclick="sortTable('assets','zone')">Zone ↕</th>
+            <th onclick="sortTable('assets','sla_response_time_(hrs)')">SLA (hrs) ↕</th>
+            <th onclick="sortTable('assets','sla_health')">SLA Health ↕</th>
+            <th onclick="sortTable('assets','status')">Status ↕</th>
+          </tr>
+        </thead>
+        <tbody id="assetBody">
+          <tr><td colspan="7" class="state-msg"><div class="icon">⏳</div>Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ENGINEERS TABLE -->
+  <div class="section">
+    <div class="section-head">
+      <h2>👷 Engineers</h2>
+      <input class="search-box" id="engSearch" placeholder="Search name, city…" oninput="renderEngineers()">
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortTable('engineers','name')">Name ↕</th>
+            <th onclick="sortTable('engineers','phone_/_contact')">Contact ↕</th>
+            <th onclick="sortTable('engineers','zone')">Zone ↕</th>
+            <th onclick="sortTable('engineers','city')">City ↕</th>
+            <th onclick="sortTable('engineers','open_tickets')">Open Tickets ↕</th>
+            <th onclick="sortTable('engineers','sla_breaches')">SLA Breaches ↕</th>
+          </tr>
+        </thead>
+        <tbody id="engBody">
+          <tr><td colspan="6" class="state-msg"><div class="icon">⏳</div>Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Auto-syncs from Google Sheet every 5 min · Repo: github.com/Maninsdteam/Team-SD · Team SD Infrastructure
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────
+// GitHub raw URL — update branch if needed
+const DATA_URL = "https://raw.githubusercontent.com/Maninsdteam/Team-SD/main/data.json";
+// How often the dashboard polls for fresh data (ms)
+const POLL_INTERVAL = 5 * 60 * 1000; // 5 minutes
+
+// ── STATE ────────────────────────────────────────────────────
+let allData    = { assets: [], engineers: [], config: {}, last_updated: null };
+let activeZone = "all";
+let sortState  = { assets: { key: null, asc: true }, engineers: { key: null, asc: true } };
+
+// ── BOOT ─────────────────────────────────────────────────────
+loadData();
+setInterval(loadData, POLL_INTERVAL);
+
+async function loadData() {
+  try {
+    const resp = await fetch(DATA_URL + "?t=" + Date.now());
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    allData = await resp.json();
+    document.getElementById("lastUpdated").textContent =
+      allData.last_updated ? new Date(allData.last_updated).toLocaleString("en-IN") : "—";
+    renderAll();
+  } catch (e) {
+    document.getElementById("assetBody").innerHTML =
+      `<tr><td colspan="7" class="state-msg err"><div class="icon">⚠️</div>
+       Could not load data.json from GitHub.<br>
+       Make sure the file exists at the repo root and the repo is public (or GitHub Pages is enabled).<br><small>${e.message}</small></td></tr>`;
+    document.getElementById("engBody").innerHTML =
+      `<tr><td colspan="6" class="state-msg err"><div class="icon">⚠️</div>See above.</td></tr>`;
+  }
+}
+
+// ── ZONE FILTER ──────────────────────────────────────────────
+function setZone(zone, el) {
+  activeZone = zone;
+  document.querySelectorAll(".zone-tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  renderAll();
+}
+
+function zoneMatch(row) {
+  if (activeZone === "all") return true;
+  const z = (row["zone"] || "").toString().toLowerCase();
+  return z.includes(activeZone);
+}
+
+// ── RENDER ALL ───────────────────────────────────────────────
+function renderAll() {
+  renderKPIs();
+  renderAssets();
+  renderEngineers();
+}
+
+// ── KPIs ─────────────────────────────────────────────────────
+function renderKPIs() {
+  const assets = (allData.assets || []).filter(zoneMatch);
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+  set("kpi-total",   assets.length);
+  set("kpi-active",  assets.filter(a => statusNorm(a) === "active").length);
+  set("kpi-repair",  assets.filter(a => statusNorm(a) === "repair").length);
+  set("kpi-retired", assets.filter(a => statusNorm(a) === "retired").length);
+  set("kpi-breach",  assets.filter(a => slaHealth(a) === "breach").length);
+}
+
+// ── ASSETS TABLE ─────────────────────────────────────────────
+function renderAssets() {
+  const q = (document.getElementById("assetSearch").value || "").toLowerCase();
+  let rows = (allData.assets || []).filter(zoneMatch).filter(r => rowMatch(r, q));
+  if (sortState.assets.key) rows = sortRows(rows, sortState.assets);
+
+  const tbody = document.getElementById("assetBody");
+  if (!rows.length) { tbody.innerHTML = `<tr><td colspan="7" class="state-msg">No assets found.</td></tr>`; return; }
+
+  tbody.innerHTML = rows.map(r => {
+    const health = slaHealth(r);
+    const healthHtml = health === "breach"
+      ? `<span class="sla-dot sla-red"></span><span class="badge badge-breach">Breach</span>`
+      : health === "warning"
+      ? `<span class="sla-dot sla-amber"></span><span style="color:var(--amber);font-size:11px;">Warning</span>`
+      : `<span class="sla-dot sla-green"></span><span style="color:var(--green);font-size:11px;">OK</span>`;
+    return `<tr>
+      <td><strong>${esc(r["asset_id_/_serial_no."] || r["asset_id"] || "—")}</strong></td>
+      <td>${esc(r["vendor_&_model"] || r["vendor_model"] || "—")}</td>
+      <td>${esc(r["location_(site/hub)"] || r["location"] || "—")}</td>
+      <td>${esc(r["zone"] || "—")}</td>
+      <td style="text-align:center">${esc(r["sla_response_time_(hrs)"] || r["sla_hrs"] || "—")}</td>
+      <td>${healthHtml}</td>
+      <td>${statusBadge(r)}</td>
+    </tr>`;
+  }).join("");
+}
+
+// ── ENGINEERS TABLE ───────────────────────────────────────────
+function renderEngineers() {
+  const q = (document.getElementById("engSearch").value || "").toLowerCase();
+  let rows = (allData.engineers || []).filter(zoneMatch).filter(r => rowMatch(r, q));
+  if (sortState.engineers.key) rows = sortRows(rows, sortState.engineers);
+
+  const tbody = document.getElementById("engBody");
+  if (!rows.length) { tbody.innerHTML = `<tr><td colspan="6" class="state-msg">No engineers found.</td></tr>`; return; }
+
+  tbody.innerHTML = rows.map(r => {
+    const breaches = parseInt(r["sla_breaches"] || 0);
+    const tickets  = parseInt(r["open_tickets"] || 0);
+    return `<tr>
+      <td><strong>${esc(r["name"] || "—")}</strong></td>
+      <td>${esc(r["phone_/_contact"] || r["contact"] || r["phone"] || "—")}</td>
+      <td>${esc(r["zone"] || "—")}</td>
+      <td>${esc(r["city"] || "—")}</td>
+      <td style="text-align:center">
+        <span style="color:${tickets > 5 ? 'var(--coral)' : tickets > 2 ? 'var(--amber)' : 'var(--green)'}; font-weight:600;">${tickets}</span>
+      </td>
+      <td style="text-align:center">
+        ${breaches > 0
+          ? `<span class="badge badge-breach">${breaches}</span>`
+          : `<span class="badge badge-ok">0</span>`}
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+// ── HELPERS ───────────────────────────────────────────────────
+function statusNorm(r) {
+  const s = (r["status"] || "").toString().toLowerCase();
+  if (s.includes("repair") || s.includes("maintenance")) return "repair";
+  if (s.includes("retir") || s.includes("decommission")) return "retired";
+  return "active";
+}
+
+function slaHealth(r) {
+  const s = (r["sla_health"] || r["sla_status"] || "").toString().toLowerCase();
+  if (s.includes("breach") || s.includes("red"))   return "breach";
+  if (s.includes("warn")   || s.includes("amber")) return "warning";
+  // Auto-compute: if SLA hrs field is numeric and > threshold
+  const slaHrs = parseFloat(r["sla_response_time_(hrs)"] || r["sla_hrs"] || 0);
+  if (slaHrs > 0) {
+    if (slaHrs > 48) return "breach";
+    if (slaHrs > 24) return "warning";
+  }
+  return "ok";
+}
+
+function statusBadge(r) {
+  const s = statusNorm(r);
+  if (s === "repair")  return `<span class="badge badge-repair">Under Repair</span>`;
+  if (s === "retired") return `<span class="badge badge-retired">Retired</span>`;
+  return `<span class="badge badge-active">Active</span>`;
+}
+
+function rowMatch(r, q) {
+  if (!q) return true;
+  return Object.values(r).some(v => v.toString().toLowerCase().includes(q));
+}
+
+function sortTable(table, key) {
+  const s = sortState[table];
+  s.asc = s.key === key ? !s.asc : true;
+  s.key = key;
+  table === "assets" ? renderAssets() : renderEngineers();
+}
+
+function sortRows(rows, s) {
+  return [...rows].sort((a, b) => {
+    const av = a[s.key] || "", bv = b[s.key] || "";
+    const an = parseFloat(av), bn = parseFloat(bv);
+    const cmp = (!isNaN(an) && !isNaN(bn)) ? an - bn : av.toString().localeCompare(bv.toString());
+    return s.asc ? cmp : -cmp;
+  });
+}
+
+function esc(str) {
+  return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+</script>
+</body>
+</html>

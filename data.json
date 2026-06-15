@@ -1,0 +1,84 @@
+{
+  "last_updated": "2026-06-15T10:00:00.000Z",
+  "config": {
+    "sla_breach_threshold_hrs": 48,
+    "sla_warning_threshold_hrs": 24,
+    "zones": "South, ROC"
+  },
+  "assets": [
+    {
+      "asset_id_/_serial_no.": "PRN-SOU-001",
+      "vendor_&_model": "Sharp MX-B382",
+      "location_(site/hub)": "Chennai DC",
+      "zone": "South",
+      "sla_response_time_(hrs)": 8,
+      "status": "Active"
+    },
+    {
+      "asset_id_/_serial_no.": "PRN-SOU-002",
+      "vendor_&_model": "Brother DCP-L2541DW",
+      "location_(site/hub)": "Bangalore Hub",
+      "zone": "South",
+      "sla_response_time_(hrs)": 52,
+      "status": "Under Repair"
+    },
+    {
+      "asset_id_/_serial_no.": "PRN-ROC-001",
+      "vendor_&_model": "Sharp MX-B382",
+      "location_(site/hub)": "Hyderabad XD",
+      "zone": "ROC",
+      "sla_response_time_(hrs)": 12,
+      "status": "Active"
+    },
+    {
+      "asset_id_/_serial_no.": "PRN-ROC-002",
+      "vendor_&_model": "Canon iR2625",
+      "location_(site/hub)": "Hyderabad DC",
+      "zone": "ROC",
+      "sla_response_time_(hrs)": 36,
+      "status": "Active"
+    },
+    {
+      "asset_id_/_serial_no.": "PRN-SOU-003",
+      "vendor_&_model": "Kyocera ECOSYS",
+      "location_(site/hub)": "Coimbatore Hub",
+      "zone": "South",
+      "sla_response_time_(hrs)": 6,
+      "status": "Retired"
+    }
+  ],
+  "engineers": [
+    {
+      "name": "Ravi Kumar",
+      "phone_/_contact": "9876543210",
+      "zone": "South",
+      "city": "Chennai",
+      "open_tickets": 3,
+      "sla_breaches": 1
+    },
+    {
+      "name": "Suresh Babu",
+      "phone_/_contact": "9845001234",
+      "zone": "South",
+      "city": "Bangalore",
+      "open_tickets": 6,
+      "sla_breaches": 2
+    },
+    {
+      "name": "Priya Nair",
+      "phone_/_contact": "9900112233",
+      "zone": "ROC",
+      "city": "Hyderabad",
+      "open_tickets": 1,
+      "sla_breaches": 0
+    },
+    {
+      "name": "Anil Reddy",
+      "phone_/_contact": "9988776655",
+      "zone": "ROC",
+      "city": "Hyderabad",
+      "open_tickets": 4,
+      "sla_breaches": 0
+    }
+  ]
+}
